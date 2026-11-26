@@ -1,0 +1,192 @@
+{
+  "bundleid": "local.alfredsearch.ui",
+  "variablesconfig": {
+    "initial": {
+      "src": "args[0]",
+      "default": ""
+    },
+    "web_ready": {
+      "default": "no"
+    },
+    "overlay_id": {
+      "default": "overlayInitial"
+    },
+    "web_mode": {
+      "default": "list"
+    },
+    "web_enabled": {
+      "src": "variable",
+      "default": "0"
+    },
+    "web_engine": {
+      "src": "variable",
+      "default": "google"
+    },
+    "local_id": {
+      "default": ""
+    },
+    "local_selection": {
+      "default": ""
+    }
+  },
+  "window": {
+    "title": "Alfred Search",
+    "size": {
+      "height": 465
+    },
+    "padding": 6,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 2,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "query",
+                "{value:query.text}",
+                "{var:web_engine}",
+                "{var:web_enabled}",
+                "{var:web_ready}",
+                "{var:overlay_id}",
+                "{value:width.selected.value}",
+                "{var:web_mode}"
+              ]
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "filenames",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "search",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            }
+          ]
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "⌘L",
+          "action": {
+            "type": "json",
+            "src": {
+              "update": {
+                "ids": {
+                  "query": {
+                    "focus": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "⌃N",
+          "action": {
+            "type": "function",
+            "src": "results",
+            "args": "selectnext"
+          }
+        },
+        {
+          "shortcut": "⌃P",
+          "action": {
+            "type": "function",
+            "src": "results",
+            "args": "selectprevious"
+          }
+        },
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "function",
+            "src": "results",
+            "args": "selectnext"
+          }
+        },
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "function",
+            "src": "results",
+            "args": "selectprevious"
+          }
+        },
+        {
+          "shortcut": "⌘R",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "begin",
+                "{value:query.text}"
+              ]
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "filenames",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "search",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            }
+          ]
+        }
+      ],
+      "components": [
+        "{file:components/toolbar.json}",
+        "{file:components/library.json}",
+        "{file:components/web.json}",
+        {
+          "type": "label",
+          "text": "",
+          "id": "feedback",
+          "font": {
+            "size": 11
+          },
+          "colour": "secondaryLabelColor",
+          "constraints": {
+            "region": "bottom"
+          }
+        }
+      ]
+    }
+  },
+  "pulse": {
+    "src": "scripts/search",
+    "interval": 0
+  }
+}

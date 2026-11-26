@@ -1,0 +1,135 @@
+{
+  "type": "view",
+  "layout": "border",
+  "padding": 0,
+  "spacing": 4,
+  "shortcuts": [
+    {
+      "shortcut": "⌥↓",
+      "action": {
+        "type": "function",
+        "src": "webResults",
+        "args": "selectnext"
+      }
+    },
+    {
+      "shortcut": "⌥↑",
+      "action": {
+        "type": "function",
+        "src": "webResults",
+        "args": "selectprevious"
+      }
+    }
+  ],
+  "components": [
+    {
+      "type": "view",
+      "layout": "border",
+      "constraints": {
+        "region": "centre"
+      },
+      "spacing": 6,
+      "components": [
+        {
+          "type": "dataview",
+          "id": "webResults",
+          "constraints": {
+            "region": "centre"
+          },
+          "data": {
+            "type": "basic",
+            "src": []
+          },
+          "cell": {
+            "root": {
+              "events": [
+                {
+                  "triggers": "doubleclicked",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/search",
+                    "args": [
+                      "open-web-row",
+                      "{value:webResults.selected.link}"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "label",
+          "text": "",
+          "colour": "secondaryLabelColor",
+          "textalign": "left",
+          "constraints": {
+            "region": "bottom"
+          }
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "spacing": 5,
+      "constraints": {
+        "region": "bottom"
+      },
+      "components": [
+        {
+          "type": "button",
+          "bordered": false,
+          "image": {
+            "type": "symbol",
+            "src": "arrow.turn.down.left"
+          },
+          "accessibility": {
+            "label": "打开网页"
+          },
+          "tooltip": "打开网页 ⌘O",
+          "shortcut": "⌘O",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "open-web-row",
+                  "{value:webResults.selected.link}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "bordered": false,
+          "image": {
+            "type": "symbol",
+            "src": "link"
+          },
+          "accessibility": {
+            "label": "复制网页链接"
+          },
+          "tooltip": "复制网页链接 ⌘⌥C",
+          "shortcut": "⌘⌥C",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "copy-web-row",
+                  "{value:webResults.selected.link}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

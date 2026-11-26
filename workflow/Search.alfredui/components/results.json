@@ -1,0 +1,91 @@
+{
+  "type": "dataview",
+  "id": "results",
+  "constraints": {
+    "region": "centre"
+  },
+  "placeholder": "没有匹配的项目",
+  "cell": {
+    "height": 50,
+    "root": {
+      "id": "row",
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "padding": 6,
+      "spacing": 2,
+      "cornerradius": 7,
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 6,
+          "components": [
+            {
+              "type": "label",
+              "id": "title",
+              "font": {
+                "size": 14
+              },
+              "linebreak": "truncatetail",
+              "constraints": {
+                "region": "centre"
+              }
+            },
+            {
+              "type": "label",
+              "id": "origin",
+              "textalign": "centre",
+              "font": {
+                "size": 11,
+                "weight": "semibold"
+              },
+              "constraints": {
+                "region": "right",
+                "size": {"width": 18}
+              }
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "id": "detail",
+          "font": {
+            "size": 11
+          },
+          "linebreak": "truncatemiddle",
+          "colour": "secondaryLabelColor"
+        }
+      ],
+      "events": [
+        {
+          "triggers": "doubleclicked",
+          "action": {
+            "type": "script",
+            "src": "scripts/search",
+            "args": [
+              "item",
+              "open",
+              "{value:results.selected.payload}"
+            ]
+          }
+        }
+      ]
+    },
+    "init": {
+      "row.background": "clearColor",
+      "title.colour": "labelColor",
+      "detail.colour": "secondaryLabelColor"
+    },
+    "selected": {
+      "row.background": "alfredSelectedResultBackgroundColor",
+      "title.colour": "alfredSelectedResultTextColor",
+      "detail.colour": "alfredSelectedResultTextColor",
+      "origin.colour": "alfredSelectedResultTextColor"
+    }
+  },
+  "data": {
+    "type": "basic",
+    "src": []
+  }
+}

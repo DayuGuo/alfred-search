@@ -1,0 +1,190 @@
+{
+  "type": "view",
+  "layout": "border",
+  "spacing": 4,
+  "padding": 3,
+  "constraints": {
+    "region": "right",
+    "size": {
+      "width": 1
+    }
+  },
+  "components": [
+    {
+      "type": "view",
+      "layout": "border",
+      "spacing": 6,
+      "constraints": {
+        "region": "top"
+      },
+      "components": [
+        {
+          "type": "label",
+          "text": "网页",
+          "font": {
+            "weight": "semibold"
+          },
+          "constraints": {
+            "region": "centre"
+          },
+          "id": "webHeading"
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "spacing": 6,
+          "constraints": {
+            "region": "right"
+          },
+          "components": [
+            {
+              "type": "button",
+              "text": "原网页",
+              "shortcut": "⌘⇧K",
+              "tooltip": "原网页 / 结果列表 ⌘⇧K",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/search",
+                    "args": [
+                      "web",
+                      "{value:query.text}",
+                      "{var:web_engine}",
+                      "{var:web_enabled}",
+                      "toggle",
+                      "{var:web_ready}",
+                      "{var:overlay_id}",
+                      "{value:width.selected.value}",
+                      "{var:web_mode}"
+                    ]
+                  }
+                }
+              ],
+              "id": "nativeButton",
+              "enabled": false
+            },
+            {
+              "type": "button",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/search",
+                    "args": [
+                      "web",
+                      "{value:query.text}",
+                      "{var:web_engine}",
+                      "{var:web_enabled}",
+                      "login",
+                      "{var:web_ready}",
+                      "{var:overlay_id}",
+                      "{value:width.selected.value}"
+                    ]
+                  }
+                }
+              ],
+              "id": "login",
+              "enabled": false,
+              "image": {
+                "type": "symbol",
+                "src": "person.crop.circle"
+              },
+              "bordered": false,
+              "accessibility": {
+                "label": "登录 Kagi"
+              },
+              "tooltip": "登录 Kagi"
+            },
+            {
+              "type": "button",
+              "events": [
+                {
+                  "triggers": "actioned",
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/search",
+                    "args": [
+                      "web",
+                      "{value:query.text}",
+                      "{var:web_engine}",
+                      "{var:web_enabled}",
+                      "browser",
+                      "{var:web_ready}",
+                      "{var:overlay_id}",
+                      "{value:width.selected.value}"
+                    ]
+                  }
+                }
+              ],
+              "id": "browser",
+              "shortcut": "⌘↩",
+              "tooltip": "在浏览器搜索",
+              "enabled": false,
+              "image": {
+                "type": "symbol",
+                "src": "safari"
+              },
+              "bordered": false,
+              "accessibility": {
+                "label": "在浏览器搜索"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "border",
+      "constraints": {
+        "region": "centre"
+      },
+      "components": [
+        {
+          "type": "view",
+          "id": "webSurface",
+          "layout": "stack",
+          "constraints": {
+            "region": "top",
+            "size": {
+              "height": 1
+            }
+          },
+          "components": [
+            {
+              "type": "label",
+              "text": "仅本地搜索 · 在设置中启用联网搜索后显示网页结果",
+              "id": "webContent",
+              "constraints": {
+                "region": "centre"
+              },
+              "colour": "secondaryLabelColor",
+              "textalign": "centre"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "id": "nativeSurface",
+          "layout": "stack",
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "id": "overlayInitial"
+            }
+          ]
+        }
+      ],
+      "spacing": 0
+    }
+  ],
+  "id": "webPanel",
+  "hidden": true
+}

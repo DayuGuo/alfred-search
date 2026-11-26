@@ -1,0 +1,267 @@
+{
+  "type": "view",
+  "layout": "border",
+  "id": "library",
+  "constraints": {
+    "region": "centre"
+  },
+  "padding": 3,
+  "spacing": 4,
+  "components": [
+    {
+      "type": "view",
+      "layout": "inline",
+      "spacing": 7,
+      "constraints": {
+        "region": "top"
+      },
+      "components": [
+        {
+          "type": "picker",
+          "id": "source",
+          "items": [
+            {
+              "text": "全部来源",
+              "value": "all"
+            },
+            {
+              "text": "DEVONthink",
+              "value": "devon"
+            },
+            {
+              "text": "Finder",
+              "value": "spotlight"
+            }
+          ],
+          "accessibility": {
+            "label": "本地来源"
+          },
+          "selected": "all",
+          "events": [
+            {
+              "triggers": "changed",
+              "action": [
+                {
+                  "type": "script",
+                  "src": "scripts/search",
+                  "args": [
+                    "begin",
+                    "{value:query.text}"
+                  ]
+                },
+                {
+                  "type": "script",
+                  "src": "scripts/search",
+                  "args": [
+                    "filenames",
+                    "{value:query.text}",
+                    "{value:source.selected.value}",
+                    "{var:local_id}"
+                  ],
+                  "async": true
+                },
+                {
+                  "type": "script",
+                  "src": "scripts/search",
+                  "args": [
+                    "search",
+                    "{value:query.text}",
+                    "{value:source.selected.value}",
+                    "{var:local_id}"
+                  ],
+                  "async": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "picker",
+          "id": "width",
+          "items": [
+            {
+              "text": "窄栏",
+              "value": "260"
+            },
+            {
+              "text": "标准栏",
+              "value": "306"
+            },
+            {
+              "text": "宽栏",
+              "value": "385"
+            }
+          ],
+          "accessibility": {
+            "label": "本地栏宽"
+          },
+          "selected": "306",
+          "events": [
+            {
+              "triggers": "changed",
+              "action": {
+                "type": "json",
+                "variables": {
+                  "pickedWidth": "{value:width.selected.value}"
+                },
+                "src": {
+                  "update": {
+                    "relayout": true,
+                    "ids": {
+                      "library": {
+                        "constraints": {
+                          "region": "left",
+                          "size": {
+                            "width": "{var:pickedWidth}"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "border",
+      "id": "listHost",
+      "constraints": {
+        "region": "centre"
+      },
+      "components": [
+        {
+          "type": "label",
+          "text": "输入文件名或正文关键词",
+          "colour": "secondaryLabelColor",
+          "textalign": "centre",
+          "constraints": {
+            "region": "centre"
+          }
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "spacing": 5,
+      "constraints": {
+        "region": "bottom"
+      },
+      "components": [
+        {
+          "type": "button",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "item",
+                  "open",
+                  "{value:results.selected.payload}"
+                ]
+              }
+            }
+          ],
+          "image": {
+            "type": "symbol",
+            "src": "arrow.turn.down.left"
+          },
+          "bordered": false,
+          "accessibility": {
+            "label": "打开"
+          },
+          "tooltip": "打开"
+        },
+        {
+          "type": "button",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "item",
+                  "preview",
+                  "{value:results.selected.payload}"
+                ],
+                "async": true
+              }
+            }
+          ],
+          "shortcut": "⌘Y",
+          "tooltip": "预览 ⌘Y",
+          "image": {
+            "type": "symbol",
+            "src": "eye"
+          },
+          "bordered": false,
+          "accessibility": {
+            "label": "预览"
+          }
+        },
+        {
+          "type": "button",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "item",
+                  "reveal",
+                  "{value:results.selected.payload}"
+                ]
+              }
+            }
+          ],
+          "shortcut": "⌘⇧R",
+          "tooltip": "定位 ⌘⇧R",
+          "image": {
+            "type": "symbol",
+            "src": "folder"
+          },
+          "bordered": false,
+          "accessibility": {
+            "label": "定位"
+          }
+        },
+        {
+          "type": "button",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "scripts/search",
+                "args": [
+                  "item",
+                  "copy",
+                  "{value:results.selected.payload}"
+                ]
+              }
+            }
+          ],
+          "shortcut": "⌘⇧C",
+          "tooltip": "复制链接 ⌘⇧C",
+          "image": {
+            "type": "symbol",
+            "src": "link"
+          },
+          "bordered": false,
+          "accessibility": {
+            "label": "复制链接"
+          }
+        }
+      ]
+    }
+  ]
+}

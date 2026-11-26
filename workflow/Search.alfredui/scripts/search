@@ -1,0 +1,235 @@
+#!/usr/bin/ruby --disable=gems
+# encoding: UTF-8
+# frozen_string_literal: true
+Encoding.default_external = Encoding::UTF_8
+require_relative 'providers'
+require 'base64'
+require 'digest'
+require 'tmpdir'
+require_relative 'kagi'
+
+module SearchUI
+  extend self
+  REGION = {'region'=>'centre'}.freeze
+  HINT = '输入文件名或正文关键词'.freeze
+  OFFLINE = '仅本地搜索 · 在设置中启用联网搜索后显示网页结果'.freeze
+  EXTERNAL = '^https?://(?!(?:[a-z0-9-]+\\.)*(?:kagi\\.com|google\\.com)(?::[0-9]+)?(?:/|$))'.freeze
+  RESULTS = JSON.parse(File.read(File.join(__dir__, '../components/results.json')))
+  def label(text, id = nil)
+    {'type'=>'label','text'=>text,'textalign'=>'centre','colour'=>'secondaryLabelColor',
+     'constraints'=>REGION}.merge(id ? {'id'=>id} : {})
+  end
+
+  def update(ids)
+    {'update'=>{'ids'=>ids}}
+  end
+
+  def replace(id, component)
+    {'replace'=>{'ids'=>{id=>component}}}
+  end
+
+  def host(content)
+    {'type'=>'view','layout'=>'border','id'=>'listHost','constraints'=>REGION,'components'=>[content]}
+  end
+
+  def begin_search(query)
+    id = 'local' + SecureRandom.hex(10)
+    placeholder = if query.empty?
+                    label(HINT)
+                  else
+                    {'type'=>'view','layout'=>'border','id'=>id,'constraints'=>REGION,
+                     'components'=>[label('正在搜索…', id + 'early')]}
+                  end
+    replace('listHost', host(placeholder)).merge('variables'=>{'local_id'=>id,'local_selection'=>''})
+  end
+
+  def query_start(query, engine, online, ready, overlay, width, mode)
+    local = begin_search(query)
+    return local if mode == 'off' && !%w[1 true].include?(online)
+    response = web(query, engine, online, 'render', ready, overlay, width, mode)
+    response.fetch('replace').fetch('ids').merge!(local.fetch('replace').fetch('ids'))
+    response.fetch('variables').merge!(local.fetch('variables'))
+    response
+  end
+
+  # The filename pass only owns the inner slot. Once the full query replaces
+  # the outer slot, a late filename response can no longer alter the list.
+  def results(query, source, id, early = false)
+    return {} if query.empty? || !id.to_s.match?(/\Alocal[0-9a-f]{20}\z/)
+    if early
+      return {} unless %w[all spotlight].include?(source)
+      rows, = Providers.spotlight(query, filenames_only: true)
+      return {} if rows.empty?
+      rows = Providers.rank(rows, query)
+      notes = ['仍在检索…']
+    else
+      rows, notes = Providers.search(query, source)
+    end
+    data = rows.map do |row|
+      source_name = row['both'] ? 'DEVONthink + Finder' : (row['uuid'] ? 'DEVONthink' : 'Finder')
+      colour = row['uuid'] ? 'systemTealColor' : 'systemIndigoColor'
+      payload = Base64.strict_encode64(JSON.generate(row.slice('path','uuid','reference')))
+      uid = Digest::SHA256.hexdigest(row.fetch('identity') { row['uuid'] || row.fetch('path') })
+      {'uid'=>uid, 'payload'=>payload, 'title.text'=>literal(row['title']), 'detail.text'=>literal(row['location']),
+       'origin.text'=>source_name[0], 'origin.tooltip'=>source_name, 'origin.colour'=>colour}
+    end
+    summary = [data.empty? ? '没有找到本地结果' : "#{data.size} 个本地结果", *notes].join(' · ')
+    if !early && source == 'all' && !rows.empty?
+      finder = rows.count { |r| !r['uuid'] || r['both'] }
+      devon = rows.count { |r| r['uuid'] }
+      summary += " · Finder #{finder} / DEVONthink #{devon}"
+    end
+    list = RESULTS.merge('data'=>{'type'=>'basic','src'=>data})
+    if early
+      list['events'] = [{'triggers'=>'changed','action'=>{'type'=>'json',
+                        'variables'=>{'chosen'=>'{value:results.selected.uid}'},
+                        'src'=>{'variables'=>{'local_selection'=>'{var:chosen}'}}}}]
+    else
+      list['select'] = '{var:local_selection}'
+    end
+    status = label(summary, 'summary').merge('constraints'=>{'region'=>'bottom'}, 'textalign'=>'left','tooltip'=>summary)
+    replace(early ? id + 'early' : id, {'type'=>'view','layout'=>'border','constraints'=>REGION,
+            'spacing'=>6,'components'=>[list,status]})
+  end
+
+  # A filename containing Alfred placeholder syntax must stay display text.
+  def literal(value)
+    value.to_s.gsub(/\{(?=(?:file|var|value|param|data|const):)/, "{\u200B")
+  end
+
+  def web_url(query, engine)
+    base = engine == 'kagi' ? 'https://kagi.com/search' : 'https://www.google.com/search'
+    base + '?' + URI.encode_www_form('q'=>query)
+  end
+
+  def web(query, engine, online, action, ready = 'no', overlay = 'overlayInitial', width = '306', current_mode = 'list')
+    expanded = %w[1 true].include?(online) && WebResults::ENGINES.key?(engine)
+    response = web_page(query, engine, expanded, action, ready)
+    return response unless response.key?('update')
+    mode = if !expanded
+             'off'
+           elsif action == 'login' || (action == 'toggle' && current_mode != 'page')
+             'page'
+           else
+             'list'
+           end
+    same_layout = ready == 'yes' && current_mode == mode && action == 'render'
+    unless same_layout
+      width = %w[260 306 385].include?(width) ? width.to_i : 306
+      ids = response.fetch('update').fetch('ids')
+      ids['width'] = {'enabled'=>expanded}
+      ids['library'] = {'constraints'=>expanded ? {'region'=>'left','size'=>{'width'=>width}} : {'region'=>'centre','size'=>{'width'=>0}}}
+      ids['webPanel'] = {'hidden'=>!expanded, 'constraints'=>expanded ? {'region'=>'centre','size'=>{'width'=>0}} : {'region'=>'right','size'=>{'width'=>1}}}
+      response['update']['relayout'] = true
+    end
+    response['variables'] ||= {}
+    WebResults.prepare(response, query, engine, overlay, mode, mode == 'list' && !query.empty?)
+  end
+
+  def web_page(query, engine, enabled, action, ready)
+    controls = update('login'=>{'enabled'=>enabled && engine == 'kagi'},
+                      'browser'=>{'enabled'=>enabled && !query.empty?})
+    unless enabled
+      controls['variables'] = {'web_ready'=>'no'}
+      return {} if action != 'render'
+      return controls.merge(replace('webContent', label(OFFLINE, 'webContent')))
+    end
+    return {} if action == 'login' && engine != 'kagi'
+    return controls if action == 'toggle' && ready == 'yes'
+    if action == 'browser'
+      return {} if query.empty?
+      return {'open'=>{'type'=>'url','src'=>web_url(query,engine)}}
+    end
+    if query.empty? && action != 'login'
+      controls['variables'] = {'web_ready'=>'no'}
+      return controls.merge(replace('webContent', label('输入关键词后显示网页结果', 'webContent')))
+    end
+    url = action == 'login' ? 'https://kagi.com/signin' : web_url(query, engine)
+    if ready == 'yes'
+      controls['update']['ids']['webContent'] = {'src'=>url}
+      return controls
+    end
+    controls['variables'] = {'web_ready'=>'yes'}
+    controls.merge(replace('webContent', {'type'=>'webkitview','id'=>'webContent','constraints'=>REGION,
+                           'openlinksexternally'=>EXTERNAL,'src'=>url}))
+  end
+
+  def message(text)
+    update('feedback'=>{'text'=>text,'tooltip'=>text})
+  end
+
+  def settings
+    script = 'tell application id "com.runningwithcrayons.Alfred" to reveal workflow "local.alfredsearch.workflow" with configuration'
+    return {'finish'=>{}} if system('/usr/bin/osascript', '-e', script, out: File::NULL)
+    message('请打开 Alfred 偏好设置 → Workflows → Alfred Search → Configure Workflow…')
+  end
+
+  def file_url(path)
+    'file://' + URI::DEFAULT_PARSER.escape(path, /[^A-Za-z0-9\-._~\/]/)
+  end
+
+  def local_action(action, payload)
+    return message('请先选择一个本地结果') if payload.to_s.empty?
+    row = JSON.parse(Base64.strict_decode64(payload))
+    uuid = row['uuid']
+    reference = row['reference']
+    if uuid
+      reference ||= "x-devonthink-item://#{uuid}" if uuid.match?(/\A[0-9a-f-]{36}\z/i)
+      return message('记录缺少可用的项目链接') unless reference.to_s.match?(%r{\Ax-devonthink-item://[^\s\x00-\x1f]+\z}i)
+    end
+    path = row['path'].to_s
+    valid_path = path.start_with?('/') && !Providers::PACKAGE.match?(path)
+    return message('此项目没有可用位置') unless uuid || valid_path
+    link = uuid ? reference : file_url(path)
+    case action
+    when 'copy'
+      message('已复制链接').merge('copy'=>{'type'=>'text','src'=>link})
+    when 'reveal'
+      return {'open'=>{'type'=>'url','src'=>link+'?reveal=1'}} if uuid && !valid_path
+      return message('文件已移动或不可访问') unless File.exist?(path)
+      system('/usr/bin/open', '-R', path) ? {} : message('Finder 无法定位此文件')
+    when 'open'
+      return {'open'=>{'type'=>'file','src'=>path}} if valid_path && File.exist?(path)
+      return {'open'=>{'type'=>'url','src'=>reference}} if uuid
+      message('文件已移动或不可访问')
+    when 'preview'
+      if valid_path
+        return message('文件已移动或不可访问') unless File.exist?(path)
+        preview(path)
+      else
+        # Request a disposable export from DEVONthink for imported documents.
+        Dir.mktmpdir('alfred-search-preview-') do |dir|
+          raw = Providers.child(['/usr/bin/osascript','-l','JavaScript',File.join(__dir__,'devonthink.js'),
+                                 'export',uuid,dir], 20) { |out| out.read }
+          exported = raw.strip
+          return message('此记录无法预览，可在 DEVONthink 打开') unless File.file?(exported) &&
+              File.realpath(exported).start_with?(File.realpath(dir) + '/')
+          preview(exported)
+        end
+      end
+    end
+  rescue ArgumentError, JSON::ParserError, SystemCallError, Timeout::Error, Providers::Unavailable
+    message('操作未完成，请检查文件和应用权限')
+  end
+
+  def preview(path)
+    system('/usr/bin/qlmanage', '-p', path, out: File::NULL, err: File::NULL) ? {} : message('Quick Look 无法预览此文件')
+  end
+end
+
+if __FILE__ == $PROGRAM_NAME
+  command, *args = ARGV
+  q = args[0].to_s.strip
+  response = case command
+             when 'begin'  then SearchUI.begin_search(q)
+             when 'query'  then SearchUI.query_start(q,*args.drop(1))
+             when 'search', 'filenames' then SearchUI.results(q,args[1],args[2],command == 'filenames')
+             when 'web'    then SearchUI.web(q,*args.drop(1))
+             when 'collect' then WebResults.read(*args)
+             when 'open-web-row', 'copy-web-row' then WebResults.link_action(q, command == 'copy-web-row')
+             when 'item'   then SearchUI.local_action(*args)
+             when 'settings' then SearchUI.settings
+             else {}
+             end
+  puts JSON.generate(response || {})
+end

@@ -1,0 +1,155 @@
+{
+  "type": "view",
+  "layout": "border",
+  "spacing": 5,
+  "constraints": {
+    "region": "top"
+  },
+  "components": [
+    {
+      "type": "textfield",
+      "id": "query",
+      "focus": true,
+      "placeholder": "搜索文件、知识和网页",
+      "accessibility": {
+        "label": "统一搜索"
+      },
+      "text": "{var:initial}",
+      "constraints": {
+        "region": "centre"
+      },
+      "font": {
+        "size": 23
+      },
+      "textinsets": {
+        "horizontal": 8,
+        "vertical": 9
+      },
+      "events": [
+        {
+          "triggers": "changed",
+          "action": {
+            "type": "json",
+            "src": {
+              "replace": {
+                "ids": {
+                  "listHost": {
+                    "type": "view",
+                    "layout": "border",
+                    "id": "listHost",
+                    "constraints": {
+                      "region": "centre"
+                    },
+                    "components": [
+                      {
+                        "type": "label",
+                        "text": "输入文件名或正文关键词",
+                        "colour": "secondaryLabelColor",
+                        "textalign": "centre",
+                        "constraints": {
+                          "region": "centre"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "update": {
+                "ids": {
+                  "feedback": {
+                    "text": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "triggers": "typingstopped",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "query",
+                "{value:query.text}",
+                "{var:web_engine}",
+                "{var:web_enabled}",
+                "{var:web_ready}",
+                "{var:overlay_id}",
+                "{value:width.selected.value}",
+                "{var:web_mode}"
+              ]
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "filenames",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            },
+            {
+              "type": "script",
+              "src": "scripts/search",
+              "args": [
+                "search",
+                "{value:query.text}",
+                "{value:source.selected.value}",
+                "{var:local_id}"
+              ],
+              "async": true
+            }
+          ]
+        },
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "scripts/search",
+            "args": [
+              "item",
+              "open",
+              "{value:results.selected.payload}"
+            ]
+          }
+        }
+      ],
+      "bordered": false,
+      "focusring": false,
+      "background": null
+    },
+    {
+      "type": "button",
+      "id": "settings",
+      "constraints": {
+        "region": "right"
+      },
+      "image": {
+        "type": "symbol",
+        "src": "gearshape"
+      },
+      "bordered": false,
+      "accessibility": {
+        "label": "搜索设置"
+      },
+      "tooltip": "搜索设置",
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "scripts/search",
+            "args": [
+              "settings"
+            ],
+            "async": true
+          }
+        }
+      ]
+    }
+  ]
+}
