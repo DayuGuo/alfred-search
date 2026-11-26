@@ -4,15 +4,21 @@
 
 在 Alfred 中输入 `asearch` 并按回车，即可在 **Alfred 主窗口**里搜索。本地模式使用整行显示 DEVONthink 和 Finder，启用联网后在右侧展开 Google 或 Kagi。两栏共用 Alfred 原生结果行，首行显示标题和来源，次行显示文件位置或网址。搜索框使用 Alfred 主题宽度和系统字体。也可以直接输入 `asearch 关键词`。
 
+![在 Alfred 搜索 Spotlight，左侧显示 Finder 文件，右侧显示 Kagi 网页结果](docs/screenshots/search-results.png)
+
 ## 安装
 
 1. 安装 Alfred 6 并启用 Powerpack。获取本项目的 [Alfred Search 安装包](https://github.com/DayuGuo/alfred-search/releases/latest/download/Alfred-Search.alfredworkflow)，双击后在 Alfred 中选择导入。
 2. 如需搜索 DEVONthink，请先运行 DEVONthink 4 并打开要搜索的数据库。第一次出现 macOS 自动化请求时，允许 Alfred 访问 DEVONthink。只用 Finder 时可在左栏选择「Finder」。
 3. 唤出 Alfred，输入 `asearch`，按回车。第一次可用一个已知文件名或文件正文里独有的词试搜。
 
+![在 Alfred 输入 asearch Spotlight，选中 Alfred Search 工作流](docs/screenshots/launcher.png)
+
 ## 搜索设置
 
 点搜索框右侧的齿轮，或在 Alfred Preferences → Workflows → Alfred Search 中点 **Configure Workflow…**。在同一页选择「启用联网搜索」及「搜索引擎」（Google 或 Kagi），保存后重新打开搜索即可生效。
+
+![Alfred Search 设置中已勾选联网搜索，并选择 Kagi 作为搜索引擎](docs/screenshots/web-settings.png)
 
 首次安装默认仅搜索本机。启用联网后，从关键词、Fallback 或搜索链接进入都会将查询发送给所选引擎。需要搜索敏感内容时，先关闭联网并重新打开搜索。
 

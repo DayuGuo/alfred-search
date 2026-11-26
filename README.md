@@ -4,17 +4,23 @@
 
 Search your Mac, your DEVONthink library and the web from Alfred’s main window. Type `asearch` followed by a query. Local results fill the window by default. Enable web search to see Google or Kagi alongside them, with the same keyboard-friendly result rows. The workflow interface is in Simplified Chinese.
 
+![Alfred showing Finder results on the left and Kagi results on the right for Spotlight](docs/screenshots/search-results.png)
+
 ## Install and try it
 
 1. Install Alfred 6 with the Powerpack. Download the `.alfredworkflow` file above, double-click it and choose **Import** in Alfred.
 2. Invoke Alfred and try `asearch meeting notes`. Spotlight searches file names and indexed text. To include DEVONthink, launch DEVONthink 4, open a database and allow Alfred to control it when macOS asks.
 3. Double-click a file to open it in its default app, or press ⌘Y to preview it. Records stored inside a DEVONthink database open in DEVONthink.
 
+![Typing asearch Spotlight in Alfred selects the Alfred Search workflow](docs/screenshots/launcher.png)
+
 For example, search for the name of a PDF, then try a distinctive phrase from its text. The first filename matches can be opened while the full-text search is still running. Scanned PDFs need an indexed text layer to match their contents.
 
 ## Web search
 
 Open the gear beside the query, or go to **Alfred Preferences → Workflows → Alfred Search → Configure Workflow…**. Check **启用联网搜索** (Enable web search), select Google or Kagi, save and reopen the workflow. This setting also applies to Fallback and link-triggered searches.
+
+![Alfred Search settings with web search enabled and Kagi selected](docs/screenshots/web-settings.png)
 
 Web results appear in the right column. Each row shows the page title and destination. Double-click a result to open it in your default browser. Choose **原网页** (Original page) for a consent screen, login or result that the native list could not read. **结果列表** (Results list) returns to the list using the loaded page.
 
