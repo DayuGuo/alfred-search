@@ -28,6 +28,8 @@ def build():
              and not any(s.startswith('.') for s in p.relative_to(WORKFLOW).parts)}
     for guide in ('README.md', 'README.zh-CN.md'):
         files[guide] = ROOT / guide
+    for image in (ROOT / 'docs' / 'screenshots').glob('*.png'):
+        files[image.relative_to(ROOT).as_posix()] = image
     DEST.parent.mkdir(exist_ok=True)
     temporary = DEST.with_suffix('.tmp')
     with ZipFile(temporary, 'w') as archive:

@@ -124,9 +124,14 @@
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>Type asearch and a query to search Spotlight and your open DEVONthink databases. Open the gear to enable Google or Kagi. Web search is off by default. Double-click a result to open it.
+	<string>Search from Alfred’s main window using the asearch keyword, a fallback search, or a search link. Searches are local by default and include Spotlight and any open DEVONthink databases. Double-click a result to open it.
 
-通过 asearch、Fallback 或搜索链接在 Alfred 主窗口检索。添加 Fallback 的位置是 Features → Default Results → Setup fallback results → + → Workflow Triggers → Alfred Search。链接格式为 alfred://runtrigger/local.alfredsearch.workflow/search/?argument={query}。点搜索框右侧的齿轮配置联网搜索和搜索引擎。初始仅搜索本机。
+To add Alfred Search as a fallback, go to Features → Default Results → Setup fallback results → + → Workflow Triggers → Alfred Search.
+
+Use this URL template for search links:
+alfred://runtrigger/local.alfredsearch.workflow/search/?argument={query}
+
+Click the gear to the right of the search field to enable web search and choose Google or Kagi.
 
 English and Chinese guides: https://github.com/DayuGuo/alfred-search</string>
 	<key>uidata</key>
