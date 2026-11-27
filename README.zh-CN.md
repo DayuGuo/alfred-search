@@ -99,7 +99,7 @@ unzip -t 'dist/Alfred Search.alfredworkflow'
 | `workflow/Search.alfredui/scripts/search` | 将事件和检索结果转换为 Alfred UI 动作，处理网页和选中项目 |
 | `workflow/Search.alfredui/scripts/providers.rb`、`devonthink.js` | 数据源、超时、排序及去重 |
 | `tests/search_test.rb`、`tools/package.py` | 离线回归测试与安装包构建 |
-| `tools/kagi-visible.m`、`scripts/kagi.rb` | Google 和 Kagi 搜索页的辅助功能读取器与 Alfred 原生结果列表 |
+| `tools/kagi-visible.m`、`workflow/Search.alfredui/scripts/kagi.rb` | Google 和 Kagi 搜索页的辅助功能读取器与 Alfred 原生结果列表 |
 | `tools/icon.swift` | 可选的图标生成脚本，可在项目根目录运行 `swift tools/icon.swift` |
 
 本机验证环境为 Alfred 6.0.1、DEVONthink 4.4.2、macOS 27.2.1。已在 Alfred 主窗口验证双栏、异步结果选中、Google 同意页和 Kagi 登录页。独立测试文件分别通过文件名和正文命中。连续打开同一 Workflow 两次后，WebKit 读到了第一次设置的持久测试 Cookie。使用本地模拟的 Google 和 Kagi 结果页在 Alfred 中验证了两种标题链接结构的提取、来源和网址展示、导航过滤、Google 跳转链接还原，以及切换原网页再返回列表时每个查询只加载一次。真实搜索页的识别率随引擎页面结构而变。
